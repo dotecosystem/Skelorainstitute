@@ -628,6 +628,7 @@
         an = a;
         el.innerHTML = '<div class="grid g4">' + statCard("Today", a.today_unique + " visitors", a.today_views + " page views") + statCard("This month", a.month_unique + " visitors", a.month_views + " page views") + statCard("This year", a.year_unique + " visitors", a.year_views + " page views") + statCard("All time", a.total_unique + " visitors", a.total_views + " page views") + "</div>" +
           '<div class="card"><div class="row between"><div class="row"><div class="seg" role="group" aria-label="Period"><button data-period="daily" aria-pressed="true">Daily</button><button data-period="monthly" aria-pressed="false">Monthly</button><button data-period="yearly" aria-pressed="false">Yearly</button></div><div class="seg" role="group" aria-label="Metric"><button data-metric="both" aria-pressed="true">Both</button><button data-metric="views" aria-pressed="false">Page views</button><button data-metric="unique" aria-pressed="false">Unique visitors</button></div></div><button class="btn sm line" data-refresh>' + ic("refresh") + " Refresh</button></div><div data-chart style=\"margin-top:16px\"></div><p class=\"hint\" style=\"margin-top:10px\">Daily = last 30 days · Monthly = last 12 months · Yearly = last 5 years. Times are in India time (IST). Visits from the admin's own browser are not counted.</p></div>" +
+          '<div class="card"><h2>Visit log</h2><p class="hint">Deletes every recorded visit and resets all visitor counts to zero. Enquiries and website content are not touched. This cannot be undone.</p><div class="row" style="margin-top:12px"><button class="btn danger" type="button" data-clear-visits>Delete visit log</button></div></div>' +
           '<div class="card"><h2>Most visited pages</h2>' + ((a.top_pages || []).length ? '<div class="scroll-x"><table><thead><tr><th>Page</th><th>Views</th><th>Unique visitors</th></tr></thead><tbody>' + a.top_pages.map(function (p) { return "<tr><td>" + esc(p.path === "/" ? "/ (Home)" : p.path) + "</td><td>" + p.views + "</td><td>" + p.unique + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="hint" style="margin-top:8px">No visits recorded yet. Make sure js/services/config.js has your Supabase key and the website is live.</p>') + "</div>";
         draw();
       }, function (e) { el.innerHTML = '<div class="notice bad">' + esc(schemaHint(e)) + "</div>"; });
@@ -635,6 +636,17 @@
     el.addEventListener("click", function (e) {
       var p = e.target.closest("[data-period]"), m = e.target.closest("[data-metric]");
       if (p) { period = p.getAttribute("data-period"); draw(); } else if (m) { metric = m.getAttribute("data-metric"); draw(); }
+      else if (e.target.closest("[data-clear-visits]")) {
+        confirmBox("Delete the whole visit log? All visitor counts will become zero.", "Delete", true).then(function (ok) {
+          if (!ok) return;
+          return sb.from("page_views").delete({ count: "exact" }).gte("created_at", "1970-01-01").then(function (r) {
+            chk(r);
+            if (!r.count && an.total_views) { toast("Nothing was deleted. Run 011_clear_visit_log.sql in Supabase first.", "bad", 8000); return; }
+            anCache = null;
+            return load(true).then(function () { toast("Visit log deleted"); });
+          });
+        }).catch(function (err) { toast(schemaHint(err), "bad", 8000); });
+      }
       else if (e.target.closest("[data-refresh]")) { load(true).then(function () { toast("Analytics refreshed"); }); }
     });
     load(false);
