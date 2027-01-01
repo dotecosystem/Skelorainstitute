@@ -1,0 +1,24 @@
+# SKELORA Cloudflare Pages configuration
+# Public values only. Never add server-side secrets here.
+# ENQUIRY_TOKEN and TURNSTILE_SECRET are added as Secrets in the Cloudflare dashboard.
+
+name = "skelora"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGIN = "https://skelorainstitute.pages.dev"
+SITE_URL = "https://skelorainstitute.pages.dev"
+SUPABASE_URL = "https://ktrtffgwzxvivmdwluok.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QlOAp-8snw9JkZtH1lTyjA_VGRa0YW7"
+TURNSTILE_SITE_KEY = "0x4AAAAAAHK9lhzWH9SGWJsO"
+
+[env.preview.vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGIN = "https://skelorainstitute.pages.dev"
+SITE_URL = "https://skelorainstitute.pages.dev"
+SUPABASE_URL = "https://ktrtffgwzxvivmdwluok.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QlOAp-8snw9JkZtH1lTyjA_VGRa0YW7"
+TURNSTILE_SITE_KEY = "0x4AAAAAAHK9lhzWH9SGWJsO"
+
